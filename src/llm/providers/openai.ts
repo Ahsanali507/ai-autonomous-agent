@@ -18,7 +18,7 @@ export class OpenAIProvider implements LLMProvider {
     }
 
     this.client = new OpenAI({ apiKey });
-    this.defaultModel = options.defaultModel ?? 'gpt-4-turbo-preview';
+    this.defaultModel = options.defaultModel ?? 'gpt-4o-mini';
     this.embeddingModel = options.embeddingModel ?? 'text-embedding-3-small';
   }
 

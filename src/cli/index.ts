@@ -43,6 +43,7 @@ program
   .option('--provider <provider>', 'LLM provider (openai or claude)', 'openai')
   .option('--concurrent <number>', 'Max concurrent tasks', '3')
   .option('--approval', 'Require human approval for tasks', false)
+  .option('-r, --run', 'Run the agent immediately after creation', false)
   .action(async (goal, options) => {
     const spinner = ora('Creating agent...').start();
 
@@ -67,7 +68,41 @@ program
       console.log(`  ${chalk.cyan('Goals:')} ${agent.goals.join(', ')}`);
       console.log(`  ${chalk.cyan('Plugins:')} ${agent.plugins.join(', ') || 'none'}`);
       console.log(`  ${chalk.cyan('Status:')} ${agent.status}`);
-      console.log('\n' + chalk.yellow(`Run with: ai-agent run ${agent.id}`));
+
+      // Run immediately if --run flag is set
+      if (options.run) {
+        console.log('\n' + chalk.yellow('Starting agent...'));
+        const runSpinner = ora(`Running agent: ${agent.name}`).start();
+
+        // Subscribe to events
+        agent.on('task:started', (event) => {
+          if (event.type === 'task:started') {
+            console.log(chalk.blue(`  → Task started: ${event.taskId}`));
+          }
+        });
+
+        agent.on('task:completed', (event) => {
+          if (event.type === 'task:completed') {
+            console.log(chalk.green(`  ✓ Task completed: ${event.taskId}`));
+          }
+        });
+
+        agent.on('task:failed', (event) => {
+          if (event.type === 'task:failed') {
+            console.log(chalk.red(`  ✗ Task failed: ${event.taskId} - ${event.error}`));
+          }
+        });
+
+        try {
+          await agent.run();
+          runSpinner.succeed(chalk.green(`Agent completed: ${agent.name}`));
+        } catch (runError) {
+          runSpinner.fail(chalk.red('Agent execution failed'));
+          logger.error('Run failed', { error: runError instanceof Error ? runError.message : String(runError) });
+        }
+      } else {
+        console.log('\n' + chalk.yellow(`Run with: ai-agent create "${goal}" --name ${options.name} --run`));
+      }
     } catch (error) {
       spinner.fail(chalk.red('Failed to create agent'));
       logger.error('Create failed', { error: error instanceof Error ? error.message : String(error) });

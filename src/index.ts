@@ -61,7 +61,7 @@ export { ApprovalManager } from './approval/ApprovalManager.js';
 export { createLogger, Logger, type LogLevel } from './utils/logger.js';
 
 // Version
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 // Import types for helper functions
 import { Agent } from './core/Agent.js';

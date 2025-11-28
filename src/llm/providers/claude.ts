@@ -17,7 +17,7 @@ export class ClaudeProvider implements LLMProvider {
     }
 
     this.client = new Anthropic({ apiKey });
-    this.defaultModel = options.defaultModel ?? 'claude-3-5-sonnet-20241022';
+    this.defaultModel = options.defaultModel ?? 'claude-3-haiku-20240307';
   }
 
   async complete(prompt: string, options?: LLMOptions): Promise<string> {
